@@ -1,15 +1,13 @@
 from django.contrib.auth import login
-
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import render, redirect
-from django.urls import reverse_lazy
-from django.views import generic
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404
+from django.shortcuts import render, redirect
 from django.urls import reverse
-
-
+from django.urls import reverse_lazy
+from django.views import generic
+from django.views.decorators.http import require_POST
 from task_manager.forms import (
     TaskForm,
     WorkerCreationForm,
@@ -69,6 +67,12 @@ class TaskCreateView(LoginRequiredMixin, generic.CreateView):
     form_class = TaskForm
     success_url = reverse_lazy("task_manager:task-list")
 
+class TaskOwnerRequiredMixin(UserPassesTestMixin):
+    def test_func(self):
+        task = self.get_object()
+        user = self.request.user
+        return user.is_staff or task.assignees.filter(pk=user.pk).exists()
+
 
 class TaskUpdateView(LoginRequiredMixin, generic.UpdateView):
     model = Task
@@ -107,9 +111,9 @@ class WorkerDetailView(LoginRequiredMixin, generic.DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        tasks = self.object.tasks.select_related("task_type")
-        context["completed_tasks"] = tasks.filter(is_completed=True)
-        context["uncompleted_tasks"] = tasks.filter(is_completed=False)
+        tasks = list(self.object.tasks.select_related("task_type"))
+        context["completed_tasks"] = [t for t in tasks if t.is_completed]
+        context["uncompleted_tasks"] = [t for t in tasks if not t.is_completed]
         return context
 
 
@@ -197,7 +201,7 @@ class TaskTypeDeleteView(LoginRequiredMixin, generic.DeleteView):
     success_url = reverse_lazy("task_manager:task-type-list")
 
 
-@login_required
+@require_POST
 def toggle_task_completed(request, pk):
     task = get_object_or_404(Task, pk=pk)
     if request.method == "POST":
@@ -206,7 +210,7 @@ def toggle_task_completed(request, pk):
     return HttpResponseRedirect(reverse("task_manager:task-detail", args=[pk]))
 
 
-@login_required
+@require_POST
 def toggle_assign_to_task(request, pk):
     task = get_object_or_404(Task, pk=pk)
     if request.method == "POST":

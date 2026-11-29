@@ -1,6 +1,6 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
-from datetime import date
+from django.utils import timezone
 
 
 class Position(models.Model):
@@ -26,7 +26,7 @@ class TaskType(models.Model):
 class Worker(AbstractUser):
     position = models.ForeignKey(
         Position,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name="workers",
@@ -65,7 +65,7 @@ class Task(models.Model):
     )
     task_type = models.ForeignKey(
         TaskType,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="tasks",
     )
     assignees = models.ManyToManyField(
@@ -80,7 +80,7 @@ class Task(models.Model):
     def is_overdue(self):
         if self.is_completed or not self.deadline:
             return False
-        return self.deadline < date.today()
+        return self.deadline < timezone.localdate()
 
     def __str__(self):
         return self.name
