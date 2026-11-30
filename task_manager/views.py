@@ -1,3 +1,4 @@
+from django.core.exceptions import PermissionDenied
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
@@ -231,15 +232,18 @@ class TaskTypeDeleteView(
     success_url = reverse_lazy("task_manager:task-type-list")
 
 
+@login_required
 @require_POST
 def toggle_task_completed(request, pk):
     task = get_object_or_404(Task, pk=pk)
-    if request.method == "POST":
-        task.is_completed = not task.is_completed
-        task.save(update_fields=["is_completed"])
+    user = request.user
+    if not (user.is_staff or task.assignees.filter(pk=user.pk).exists()):
+        raise PermissionDenied
+    task.is_completed = not task.is_completed
+    task.save(update_fields=["is_completed"])
     return HttpResponseRedirect(reverse("task_manager:task-detail", args=[pk]))
 
-
+@login_required
 @require_POST
 def toggle_assign_to_task(request, pk):
     task = get_object_or_404(Task, pk=pk)
