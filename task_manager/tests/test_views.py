@@ -28,13 +28,13 @@ class LoginRequiredTests(TestCase):
 
 class TaskViewTests(BaseTestCase):
     def test_toggle_completed_flips_state(self):
-        url = reverse(
-            "task_manager:toggle-task-completed",
-            args=[self.task.pk]
-        )
+        self.task.assignees.add(self.user)
+        url = reverse("task_manager:toggle-task-completed", args=[self.task.pk])
+
         self.client.post(url)
         self.task.refresh_from_db()
         self.assertTrue(self.task.is_completed)
+
         self.client.post(url)
         self.task.refresh_from_db()
         self.assertFalse(self.task.is_completed)
