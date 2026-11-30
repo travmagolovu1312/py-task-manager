@@ -59,8 +59,10 @@ class TaskViewTests(BaseTestCase):
         self.assertNotIn(self.user, self.task.assignees.all())
 
     def test_task_delete(self):
-        url = reverse("task_manager:task-delete", args=[self.task.pk])
-        response = self.client.post(url)
+        self.task.assignees.add(self.user)
+        response = self.client.post(
+            reverse("task_manager:task-delete", args=[self.task.pk])
+        )
         self.assertEqual(response.status_code, 302)
         self.assertFalse(Task.objects.filter(pk=self.task.pk).exists())
 
