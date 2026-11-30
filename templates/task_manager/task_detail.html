@@ -3,8 +3,10 @@
 {% block content %}
   <h1>
     {{ task.name }}
-    <a href="{% url 'task_manager:task-update' pk=task.id %}" class="btn btn-secondary">Update</a>
-    <a href="{% url 'task_manager:task-delete' pk=task.id %}" class="btn btn-danger">Delete</a>
+    {% if user.is_staff or user in task.assignees.all %}
+      <a href="{% url 'task_manager:task-update' pk=task.id %}" class="btn btn-secondary">Update</a>
+      <a href="{% url 'task_manager:task-delete' pk=task.id %}" class="btn btn-danger">Delete</a>
+    {% endif %}
   </h1>
   <form method="post" action="{% url 'task_manager:toggle-task-completed' pk=task.id %}" class="d-inline">
   {% csrf_token %}

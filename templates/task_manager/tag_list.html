@@ -26,12 +26,12 @@
           <td>{{ tag.id }}</td>
           <td>{{ tag.name }}</td>
           <td>
-            <a href="{% url 'task_manager:tag-update' pk=tag.id %}">Update</a>
-          </td>
-          <td>
-            <a style="color: red" href="{% url 'task_manager:tag-delete' pk=tag.id %}">
+            {% if user.is_staff %}
+              <a href="{% url 'task_manager:tag-update' pk=tag.id %}">Update</a>
+              <a style="color: red" href="{% url 'task_manager:tag-delete' pk=tag.id %}">
               Delete
-            </a>
+              </a>
+            {% endif %}
           </td>
         </tr>
       {% endfor %}

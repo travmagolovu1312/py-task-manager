@@ -19,8 +19,12 @@
         <tr>
           <td>{{ position.id }}</td>
           <td>{{ position.name }}</td>
-          <td><a href="{% url 'task_manager:position-update' pk=position.id %}">Update</a></td>
-          <td><a style="color: red" href="{% url 'task_manager:position-delete' pk=position.id %}">Delete</a></td>
+          <td>
+            {% if user.is_staff %}
+              <a href="{% url 'task_manager:position-update' pk=position.id %}">Update</a>
+              <a href="{% url 'task_manager:position-delete' pk=position.id %}">Delete</a>
+            {% endif %}
+          </td>
         </tr>
       {% endfor %}
     </table>
