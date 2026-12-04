@@ -32,7 +32,7 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/ and log in.
+Open [[http://127.0.0.1:8000/](https://deadliner-app.onrender.com/)](https://deadliner-app.onrender.com/) and log in.
 
 ## Tests and code style 
 
